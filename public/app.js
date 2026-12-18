@@ -802,7 +802,7 @@
     tidySpacing(content);
   }
 
-  let current = null; // the entry on screen: { id, label, dict }
+  let current = null; // the entry on screen: { id, label, dict, shown: ids on the page }
   let lastQuery = ''; // the word last asked for
   let request = null; // the lookup in flight
   let serverStatus = null;
@@ -843,11 +843,8 @@
         h('span', { class: 's-90' }), h('span', { class: 's-60' })));
   }
 
-  function showEntry(entry) {
+  function entryArticle(entry) {
     const { word, number } = splitLabel(entry.label, entry.id);
-    current = { id: entry.id, label: word, dict: entry.dictionary || '' };
-    document.title = `${word} · ${APP_NAME}`;
-
     const content = h('div', { class: 'entry-content' });
     content.append(cleanEntryHtml(entry.html));
 
@@ -860,15 +857,65 @@
     if (!content.querySelector('.play') && entry.id) {
       heading.after(playButton('', entry.id));
     }
+    return h('article', { class: 'entry' }, content);
+  }
+
+  function showEntry(entry) {
+    const { word } = splitLabel(entry.label, entry.id);
+    current = { id: entry.id, label: word, dict: entry.dictionary || '', shown: new Set([entry.id]) };
+    document.title = `${word} · ${APP_NAME}`;
 
     const more = h('div', { class: 'more' },
       h('button', { type: 'button', class: 'text-button', dataset: { more: word } }, `Other entries for “${word}”`));
 
-    setView(false, h('article', { class: 'entry' }, content), more);
+    setView(false, entryArticle(entry), more);
     showDicts(true);
     announce(`Showing ${word}`);
     window.scrollTo(0, 0);
     renderHistory();
+    addHomographs(current, more);
+  }
+
+  const stemOf = (id) => String(id || '').replace(/(?:_\d+)+$/, '');
+
+  /** Every entry Collins has for a word, fetched once per session. */
+  async function searchResults(word, dict) {
+    const key = `${dict}|search:${word.toLowerCase()}`;
+    if (!cache.has(key)) {
+      const data = await api('search', dict ? { q: word, dict } : { q: word });
+      cache.set(key, data.results || []);
+    }
+    return cache.get(key);
+  }
+
+  async function entryById(id, dict) {
+    const key = `${dict}|id:${id}`;
+    if (!cache.has(key)) {
+      const data = await api('entry', dict ? { id, dict } : { id });
+      if (!data.found || !data.entry) return null;
+      cache.set(key, data.entry);
+    }
+    return cache.get(key);
+  }
+
+  // Collins keeps each word spelled alike as its own entry (light_1, light_2),
+  // so the ones that share this entry's id go on the same page, after it.
+  async function addHomographs(shown, more) {
+    const dict = shown.dict || activeDict();
+    const stem = stemOf(shown.id);
+    try {
+      const results = await searchResults(shown.label, dict);
+      const ids = results.map((item) => item.id).filter((id) => id !== shown.id && stemOf(id) === stem);
+      const entries = await Promise.all(ids.map((id) => entryById(id, dict).catch(() => null)));
+      if (current !== shown) return;
+      for (const entry of entries) {
+        if (!entry) continue;
+        shown.shown.add(entry.id);
+        more.before(entryArticle(entry));
+      }
+    } catch {
+      /* The first entry is on screen; "Other entries" still lists the rest. */
+    }
   }
 
   function showNotFound(query, suggestions) {
@@ -1258,8 +1305,8 @@
     const holder = button.parentElement;
     button.disabled = true;
     try {
-      const data = await api('search', withDict({ q: word }));
-      const others = (data.results || []).filter((item) => !current || item.id !== current.id);
+      const results = await searchResults(word, (current && current.dict) || activeDict());
+      const others = results.filter((item) => !current || !current.shown.has(item.id));
       if (!others.length) {
         holder.replaceChildren(h('p', { class: 'quiet' }, 'No other entries'));
         return;
