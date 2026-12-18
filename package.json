@@ -1,0 +1,16 @@
+{
+  "name": "dictionary",
+  "version": "1.0.0",
+  "description": "A minimalist dictionary PWA on the Collins Dictionary API, with a lookup history.",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node scripts/check.js",
+    "demo": "node test/demo.js",
+    "test": "node --test test/server.test.js test/worker.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

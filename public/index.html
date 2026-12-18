@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dictionary</title>
+  <meta name="description" content="A quiet dictionary that remembers the words you look up.">
+
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon-48.png" type="image/png" sizes="48x48">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Dictionary">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <link rel="preload" href="fonts/source-serif-4-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body class="is-home">
+  <a class="skip-link" href="#q" id="skip">Skip to search</a>
+  <div class="app">
+
+    <aside class="history" id="history" aria-labelledby="history-title">
+      <div class="history-head">
+        <h2 id="history-title">History <span class="history-count" id="history-count"></span></h2>
+        <button type="button" class="icon-button history-close" id="history-close" aria-label="Close history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <input type="search" class="history-filter" id="history-filter" placeholder="Filter history" aria-label="Filter history" autocomplete="off" autocapitalize="none" spellcheck="false" hidden>
+
+      <div class="history-list" id="history-list"></div>
+
+      <div class="history-actions">
+        <button type="button" class="text-button" id="history-export">Export</button>
+        <button type="button" class="text-button" id="history-import">Import</button>
+        <button type="button" class="text-button danger" id="history-clear">Clear</button>
+        <input type="file" id="history-file" accept="application/json,.json" hidden>
+      </div>
+    </aside>
+
+    <div class="backdrop" id="backdrop"></div>
+
+    <main class="main">
+      <header class="topbar column">
+        <a class="brand" href="./" id="brand">Dictionary</a>
+        <span class="offline-pill" id="offline-pill" hidden>Offline</span>
+        <button type="button" class="icon-button history-open" id="history-open" aria-label="Open history" aria-controls="history" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+        </button>
+      </header>
+
+      <div class="search-wrap">
+        <form class="search column" id="search" role="search" action="./" method="get" autocomplete="off">
+          <div class="search-field">
+            <button type="submit" class="icon-button search-submit" aria-label="Look up">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+            </button>
+            <input type="search" id="q" name="q" placeholder="Look up a word" aria-label="Look up a word"
+                   maxlength="100" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search">
+            <button type="button" class="icon-button search-clear" id="search-clear" aria-label="Clear" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <p class="sr-only" id="status" role="status"></p>
+      <div class="dicts column" id="dicts" role="group" aria-label="Dictionary" hidden></div>
+      <section class="view column" id="view"></section>
+
+      <footer class="footer column">
+        <span id="credit">Definitions from Collins English Dictionary</span>
+        <span class="footer-actions">
+          <button type="button" class="text-button" id="key-open" hidden>API key</button>
+          <button type="button" class="text-button" id="install" hidden>Install app</button>
+        </span>
+      </footer>
+    </main>
+
+  </div>
+
+  <noscript><p class="noscript">Dictionary needs JavaScript to look words up.</p></noscript>
+</body>
+</html>

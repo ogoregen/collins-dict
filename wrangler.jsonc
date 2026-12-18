@@ -1,0 +1,16 @@
+// Tells Cloudflare how to run the app: worker.mjs answers the lookups, and
+// everything in ./public is served as the app's files.
+// The deploy workflow (.github/workflows/deploy.yml) reads this file.
+{
+  // The name of the Worker. It is also the first part of its address:
+  // https://dictionary.<your-subdomain>.workers.dev
+  "name": "dictionary",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    // Lookups always go to worker.mjs, never to a file.
+    "run_worker_first": ["/api/*"]
+  }
+}

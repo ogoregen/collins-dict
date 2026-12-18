@@ -1,0 +1,56 @@
+# Puts the app on Cloudflare Workers every time the main branch changes.
+#
+# Before the first run, add two secrets to the repository
+# (Settings > Secrets and variables > Actions > New repository secret):
+#
+#   CLOUDFLARE_API_TOKEN    a Cloudflare API token with the
+#                           "Edit Cloudflare Workers" permissions
+#   CLOUDFLARE_ACCOUNT_ID   your Cloudflare account ID
+#
+# The README says where to find both. Your Collins key is not needed here:
+# each person types their own key into the app, and it stays in their browser.
+#
+# What gets deployed is described in wrangler.jsonc: worker.mjs answers the
+# lookups and the files in public/ are the app.
+
+name: Deploy to Cloudflare Workers
+
+on:
+  push:
+    branches: [main]
+  # Lets you start a run by hand from the Actions tab.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time. A run that has started is allowed to finish.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v6
+
+      # The app has no packages to install. The tests need Node 18 or newer,
+      # and Wrangler 4.176 asks for Node 22.19 or newer. The runner's own Node
+      # was 22.23 when this was written (December 2026), so none is set up here.
+      - name: Run the tests
+        run: |
+          node --version
+          npm test
+
+      # Cloudflare's own action. It installs Wrangler, Cloudflare's deploy
+      # tool, on the runner and runs "wrangler deploy".
+      - name: Deploy to Cloudflare Workers
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          packageManager: npm
+          command: deploy
