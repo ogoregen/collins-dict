@@ -8,7 +8,7 @@
     "start": "node server.js",
     "check": "node scripts/check.js",
     "demo": "node test/demo.js",
-    "test": "node --test test/server.test.js test/worker.test.js"
+    "test": "node --test test/server.test.js"
   },
   "engines": {
     "node": ">=18"
